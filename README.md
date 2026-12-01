@@ -4,6 +4,8 @@
 
 LAMPORT OS is a Debian 13 ("trixie") desktop distribution with KDE Plasma 6. It boots as a live system from USB and can be installed to disk with the Calamares installer.
 
+<img width="1280" height="640" alt="image" src="https://github.com/user-attachments/assets/5c041219-806a-4200-aab9-5786d7ed275d" />
+
 ## What's in it
 
 | Feature | How it works | Where |
