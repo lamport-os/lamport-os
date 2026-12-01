@@ -80,3 +80,21 @@ override org.kde.dolphin.desktop  folder
 override org.kde.discover.desktop layers
 override systemsettings.desktop   gear
 update-desktop-database /usr/local/share/applications 2>/dev/null || true
+
+# --- Installer: "Install LAMPORT OS" with the LAMPORT logo ----------------
+# Edited in place, because the live desktop icon is copied from this file.
+renamed=0
+for f in /usr/share/applications/install-debian.desktop \
+         /usr/share/applications/calamares-install-debian.desktop; do
+  [ -f "$f" ] || continue
+  awk -v name="Install LAMPORT OS" -v icon="$L/logo.svg" '
+    /^\[/ { main = ($0 == "[Desktop Entry]") }
+    main && /^Name\[/ { next }
+    main && /^Name=/ { $0 = "Name=" name }
+    main && /^Icon=/ { $0 = "Icon=" icon }
+    { print }
+  ' "$f" > "$f.new" && mv "$f.new" "$f"
+  echo "branding: installer launcher renamed ($(basename "$f"))"
+  renamed=1
+done
+[ "$renamed" = 1 ] || echo "branding: installer launcher not found, left as is"

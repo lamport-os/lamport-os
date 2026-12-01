@@ -71,5 +71,5 @@ Compiling Chromium needs about 100 GB of disk, 16 GB+ of RAM and many hours per 
 
 ## Not done yet
 
-- Boot menu (GRUB) and the Calamares installer still show Debian branding.
+- Boot menu (GRUB) and the installer's own windows still show Debian branding. The installer's desktop icon is already LAMPORT-branded.
 - No boot splash (Plymouth) theme yet.
