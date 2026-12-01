@@ -1,0 +1,45 @@
+# --- Live system ---
+live-boot
+live-config
+live-config-systemd
+sudo
+
+# --- KDE Plasma desktop ---
+kde-plasma-desktop
+sddm
+sddm-theme-breeze
+konsole
+dolphin
+kate
+ark
+okular
+gwenview
+systemsettings
+plasma-discover
+plasma-systemmonitor
+plasma-nm
+plasma-pa
+kde-config-sddm
+breeze-gtk-theme
+pipewire-audio
+network-manager
+
+# --- Installer (adds "Install" icon to the live desktop) ---
+calamares
+calamares-settings-debian
+
+# --- Browser (Phantom is added on first launch by policy) ---
+chromium
+
+# --- Hardware support ---
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+
+# --- Fonts and build helpers used by the branding hook ---
+fonts-inter
+librsvg2-bin
+curl
+ca-certificates
+bzip2

@@ -1,0 +1,36 @@
+#!/bin/bash
+# Installs the official Solana CLI (Anza "Agave" release) into /opt/solana.
+# Source code: https://github.com/anza-xyz/agave
+set -euo pipefail
+
+ARCHIVE=solana-release-x86_64-unknown-linux-gnu.tar.bz2
+CHANNEL="${SOLANA_VERSION:-stable}"
+URLS=(
+  "https://release.anza.xyz/${CHANNEL}/${ARCHIVE}"
+  "https://github.com/anza-xyz/agave/releases/latest/download/${ARCHIVE}"
+)
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+ok=0
+for url in "${URLS[@]}"; do
+  echo "solana: downloading $url"
+  if curl -fL --retry 3 --connect-timeout 20 -o "$tmp/$ARCHIVE" "$url"; then
+    ok=1
+    break
+  fi
+done
+[ "$ok" = 1 ] || { echo "solana: download failed from every source" >&2; exit 1; }
+
+tar -xjf "$tmp/$ARCHIVE" -C "$tmp"
+rm -rf /opt/solana
+mv "$tmp/solana-release" /opt/solana
+
+for bin in solana solana-keygen spl-token; do
+  if [ -x "/opt/solana/bin/$bin" ]; then
+    ln -sf "/opt/solana/bin/$bin" "/usr/local/bin/$bin"
+  fi
+done
+
+/usr/local/bin/solana --version

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="dot" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6EE7B7"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#17131F"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <g transform="translate(690 470)">
+    <rect width="132" height="132" rx="30" fill="#141414"/>
+    <path d="M40 22V96H104" fill="none" stroke="#E6E6E6" stroke-width="2"/>
+    <circle cx="40" cy="96" r="7" fill="url(#dot)"/>
+    <text x="172" y="66" font-family="Inter" font-weight="600" font-size="46" fill="#FFFFFF" letter-spacing="1">LAMPORT OS</text>
+    <text x="173" y="106" font-family="Inter" font-size="22" fill="#BDBDBD">Built from the smallest unit up.</text>
+  </g>
+</svg>

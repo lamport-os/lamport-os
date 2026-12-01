@@ -1,0 +1,6 @@
+#!/bin/sh
+# LAMPORT OS: prints the LAMPORT token contract address.
+ADDRESS="3Y9A6Qw7Cd8z7BBy3yGkr5MwCp9WGjvh15q1VP9Npump"
+
+printf '\n  \033[1mLAMPORT\033[0m token contract address\n\n'
+printf '  \033[38;2;167;139;250m%s\033[0m\n\n' "$ADDRESS"

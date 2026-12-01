@@ -1,0 +1,17 @@
+# live-build output
+out/
+cache/
+chroot/
+binary/
+.build/
+*.iso
+*.log
+chroot.files
+chroot.packages.*
+binary.modified_timestamps
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source
+upstream-src/

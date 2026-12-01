@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.lamport.desktop",
+    "Name": "Lamport",
+    "Description": "LAMPORT OS default look: black, minimal, centered dock",
+    "Authors": [{ "Name": "LAMPORT OS" }],
+    "License": "GPL-2.0+",
+    "Version": "1.0"
+  }
+}

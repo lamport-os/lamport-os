@@ -1,0 +1,8 @@
+{
+  "KPlugin": {
+    "Id": "Lamport",
+    "Name": "Lamport",
+    "Authors": [{ "Name": "LAMPORT OS" }],
+    "License": "CC-BY-SA-4.0"
+  }
+}

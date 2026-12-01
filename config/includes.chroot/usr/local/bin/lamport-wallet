@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# LAMPORT Wallet: a small terminal front end for the official Solana CLI.
+# Keys never leave this computer; they live in ~/.config/solana/id.json.
+set -u
+
+KEY="$HOME/.config/solana/id.json"
+PURPLE=$'\033[38;2;167;139;250m'
+MINT=$'\033[38;2;110;231;183m'
+BOLD=$'\033[1m'
+RESET=$'\033[0m'
+
+if ! command -v solana >/dev/null 2>&1; then
+  echo "Solana CLI not found. It should be in /opt/solana/bin."
+  read -rp "Press Enter to close." _
+  exit 1
+fi
+
+mkdir -p "$(dirname "$KEY")"
+solana config set --keypair "$KEY" >/dev/null 2>&1
+
+network() { solana config get | awk -F': *' '/RPC URL/ {print $2}'; }
+has_key() { [ -f "$KEY" ]; }
+pause()   { echo; read -rp "Press Enter to continue." _; }
+
+header() {
+  clear
+  echo
+  echo "  ${BOLD}LAMPORT WALLET${RESET}  ${MINT}●${RESET}"
+  echo "  Network: $(network)"
+  if has_key; then
+    echo "  Address: ${PURPLE}$(solana address 2>/dev/null)${RESET}"
+  else
+    echo "  No wallet yet. Create or import one."
+  fi
+  echo
+}
+
+create_wallet() {
+  if has_key; then
+    echo "A wallet already exists at $KEY."
+    echo "Back it up or move it before creating a new one."
+    return
+  fi
+  echo "Write down the seed phrase shown next and keep it offline."
+  echo
+  solana-keygen new --outfile "$KEY"
+}
+
+import_wallet() {
+  if has_key; then
+    echo "A wallet already exists at $KEY. Move it first to import another."
+    return
+  fi
+  echo "Enter your seed phrase when asked."
+  echo "This uses the same derivation path as Phantom (m/44'/501'/0'/0')."
+  echo
+  solana-keygen recover --outfile "$KEY" 'prompt://?key=0/0'
+}
+
+send_sol() {
+  has_key || { echo "Create or import a wallet first."; return; }
+  read -rp "Recipient address: " to
+  read -rp "Amount in SOL: " amount
+  [ -n "$to" ] && [ -n "$amount" ] || { echo "Cancelled."; return; }
+  echo
+  echo "Send ${BOLD}$amount SOL${RESET} to ${PURPLE}$to${RESET} on $(network)?"
+  read -rp "Type yes to confirm: " ok
+  [ "$ok" = "yes" ] || { echo "Cancelled."; return; }
+  solana transfer --allow-unfunded-recipient "$to" "$amount"
+}
+
+switch_network() {
+  echo "1) Mainnet   2) Devnet   3) Testnet"
+  read -rp "Choose: " n
+  case "$n" in
+    1) solana config set --url mainnet-beta >/dev/null ;;
+    2) solana config set --url devnet >/dev/null ;;
+    3) solana config set --url testnet >/dev/null ;;
+    *) echo "No change." ;;
+  esac
+}
+
+while true; do
+  header
+  echo "  1) Create new wallet"
+  echo "  2) Import from seed phrase"
+  echo "  3) Show balance"
+  echo "  4) Send SOL"
+  echo "  5) Switch network"
+  echo "  6) Devnet airdrop (1 SOL test funds)"
+  echo "  7) Show LAMPORT token address"
+  echo "  q) Quit"
+  echo
+  read -rp "  > " choice
+  echo
+  case "$choice" in
+    1) create_wallet; pause ;;
+    2) import_wallet; pause ;;
+    3) has_key && solana balance || echo "No wallet yet."; pause ;;
+    4) send_sol; pause ;;
+    5) switch_network ;;
+    6) if network | grep -q devnet; then solana airdrop 1; else echo "Switch to Devnet first."; fi; pause ;;
+    7) token; pause ;;
+    q|Q) exit 0 ;;
+  esac
+done

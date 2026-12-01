@@ -1,0 +1,82 @@
+#!/bin/bash
+# LAMPORT OS branding: OS name, logo, wallpaper, colors and dock icons.
+set -euo pipefail
+
+L=/usr/share/lamport
+
+# --- OS identity ---------------------------------------------------------
+cat > /usr/lib/os-release <<'EOF'
+PRETTY_NAME="LAMPORT OS 1.0"
+NAME="LAMPORT OS"
+VERSION_ID="1.0"
+VERSION="1.0 (trixie base)"
+VERSION_CODENAME=trixie
+ID=lamport
+ID_LIKE=debian
+LOGO=lamport-logo
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+echo "LAMPORT OS 1.0 \n \l" > /etc/issue
+echo "LAMPORT OS 1.0" > /etc/issue.net
+
+# --- Logo icons ----------------------------------------------------------
+install -Dm644 "$L/logo.svg" /usr/share/icons/hicolor/scalable/apps/lamport-logo.svg
+install -Dm644 "$L/logo.svg" /usr/share/pixmaps/lamport-logo.svg
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+
+# --- Wallpaper (SVG -> PNG so Plasma and SDDM load it fast) ---------------
+W=/usr/share/wallpapers/Lamport/contents/images
+mkdir -p "$W"
+rsvg-convert -w 1920 -h 1080 "$L/wallpaper.svg" -o "$W/1920x1080.png"
+rsvg-convert -w 2560 -h 1440 "$L/wallpaper.svg" -o "$W/2560x1440.png"
+rsvg-convert -w 3840 -h 2160 "$L/wallpaper.svg" -o "$W/3840x2160.png"
+
+# --- System-wide KDE defaults (colors + look-and-feel) --------------------
+mkdir -p /etc/xdg
+{
+  echo "[General]"
+  echo "ColorScheme=Lamport"
+  echo "AccentColor=167,139,250"
+  echo
+  echo "[Icons]"
+  echo "Theme=breeze-dark"
+  echo
+  echo "[KDE]"
+  echo "LookAndFeelPackage=org.lamport.desktop"
+  echo "widgetStyle=Breeze"
+  echo
+  # Copy the color groups so apps pick up the scheme on first login.
+  awk '/^\[/{keep = ($0 ~ /^\[(Colors|ColorEffects|WM)/)} keep' \
+    /usr/share/color-schemes/Lamport.colors
+} > /etc/xdg/kdeglobals
+
+cat > /etc/xdg/kwinrc <<'EOF'
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+EOF
+
+# --- Dock icons: override app launchers with LAMPORT icons ----------------
+# Files in /usr/local/share/applications take priority over /usr/share.
+mkdir -p /usr/local/share/applications
+override() {
+  local file="$1" icon="$2" name="${3:-}"
+  local src="/usr/share/applications/$file"
+  if [ ! -f "$src" ]; then
+    echo "branding: $file not found, skipping icon override"
+    return
+  fi
+  awk -v icon="$L/icons/$icon.svg" -v name="$name" '
+    /^\[/ { main = ($0 == "[Desktop Entry]") }
+    main && /^Icon=/ { $0 = "Icon=" icon }
+    main && name != "" && /^Name\[/ { next }
+    main && name != "" && /^Name=/ { $0 = "Name=" name }
+    { print }
+  ' "$src" > "/usr/local/share/applications/$file"
+}
+override org.kde.konsole.desktop  terminal
+override chromium.desktop         compass "Lamport Browser"
+override org.kde.dolphin.desktop  folder
+override org.kde.discover.desktop layers
+override systemsettings.desktop   gear
+update-desktop-database /usr/local/share/applications 2>/dev/null || true

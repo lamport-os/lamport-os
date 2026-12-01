@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lamport Wallet
+GenericName=Solana Wallet
+Comment=Terminal Solana wallet built on the official Solana CLI
+Exec=konsole --title "Lamport Wallet" -e lamport-wallet
+Icon=/usr/share/lamport/icons/wallet.svg
+Terminal=false
+Categories=Finance;Utility;
