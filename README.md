@@ -1,8 +1,15 @@
+<img src="docs/social-preview.png" alt="LAMPORT OS" width="100%">
+
 # LAMPORT OS
 
 *Built from the smallest unit up.*
 
 LAMPORT OS is a Debian 13 ("trixie") desktop distribution with KDE Plasma 6. It boots as a live system from USB and can be installed to disk with the Calamares installer.
+
+## Related projects
+
+- **[Lamport Wallet](https://github.com/LamportOS/lamport-wallet)** — a terminal Solana wallet. It is not an Electrum fork.
+- **[Lamport Browser](https://github.com/LamportOS/lamport-browser)** — Debian Chromium, renamed and themed, with Phantom installed from the Chrome Web Store on first launch. It is not a from-source Chromium fork.
 
 ## What's in it
 
@@ -22,11 +29,14 @@ Dock order: Terminal, Wallet, Browser, Files, Discover (apps), Settings.
 ### From Windows (WSL2)
 
 1. One-time setup, in PowerShell **as Administrator**, then restart:
+
    ```powershell
    wsl --install -d Debian
    ```
+
 2. Open Debian once from the Start menu and create a user.
 3. From this folder:
+
    ```powershell
    .\build-windows.ps1
    ```
